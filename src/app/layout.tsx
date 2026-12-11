@@ -33,10 +33,16 @@ export const viewport: Viewport = { themeColor: "#0b0806" };
 // the "dv-intro" session flag only exists so the screenshot harness can skip it.
 const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.getItem('dv-intro'))d.classList.add('intro-seen')}catch(e){}})();`;
 
+// Google tag for the client's Tag Manager container, placed first in <head> as Google asks.
+const gtmId = "GTM-5H7TFP97";
+const gtagScript = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${playfair.variable} ${montserrat.variable} ${telugu.variable} ${grotesk.variable}`} suppressHydrationWarning>
       <head>
+        <script async src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`} />
+        <script dangerouslySetInnerHTML={{ __html: gtagScript }} />
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body>
