@@ -61,6 +61,13 @@ const pages = [
 let failures = 0;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// The Google tag is stubbed out so test runs never reach the client's Google Ads and Analytics as real visits.
+async function newContext(options) {
+  const context = await browser.newContext(options);
+  await context.route(/googletagmanager\.com/, (route) => route.fulfill({ contentType: "application/javascript", body: "" }));
+  return context;
+}
+
 async function open(context, path) {
   const page = await context.newPage();
   const errors = [];
@@ -101,7 +108,7 @@ const overflowOf = (page) =>
 // The temple-door intro: closed, then opening. Mid-swing frames never finish in the software renderer,
 // so the second shot fast-forwards the door transition to its end and stops the looping effects.
 {
-  const context = await browser.newContext(viewports[0]);
+  const context = await newContext(viewports[0]);
   const { page, errors } = await open(context, "/");
   await wait(1300);
   await page.screenshot({ path: `${shots}desktop-intro.png` });
@@ -112,7 +119,7 @@ const overflowOf = (page) =>
 }
 
 for (const vp of viewports) {
-  const context = await browser.newContext(vp);
+  const context = await newContext(vp);
   await context.addInitScript(() => sessionStorage.setItem("dv-intro", "1"));
   for (const p of pages) {
     const { page, errors } = await open(context, p.path);
